@@ -64,11 +64,25 @@ impl Shared {
         }
     }
 
+    /// Path of the active model. If none is selected (or the selected file
+    /// is gone) but intact models are installed — e.g. imported or copied
+    /// into the folder — the best one is selected and saved.
     pub fn model_path(&self) -> Option<PathBuf> {
-        let s = self.settings.read();
-        let file = s.model.as_ref()?;
-        let p = self.models_dir.join(file);
-        p.exists().then_some(p)
+        {
+            let s = self.settings.read();
+            if let Some(file) = s.model.as_ref() {
+                let p = self.models_dir.join(file);
+                if p.exists() {
+                    return Some(p);
+                }
+            }
+        }
+        let installed = crate::asr::models::list_installed(&self.models_dir);
+        let file = crate::asr::models::pick_default(&installed)?;
+        log::info!("selecting installed model {file}");
+        self.settings.write().model = Some(file.clone());
+        self.save_settings();
+        Some(self.models_dir.join(file))
     }
 
     /// Queue a model load on the inference thread.

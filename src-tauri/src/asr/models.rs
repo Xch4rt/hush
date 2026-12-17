@@ -120,6 +120,18 @@ pub fn list_installed(dir: &Path) -> Vec<Installed> {
     out
 }
 
+/// Preferred installed model: catalogue order of preference, then any
+/// intact imported file.
+pub fn pick_default(installed: &[Installed]) -> Option<String> {
+    const PREFERENCE: &[&str] = &["small", "small-q5_1", "large-v3-turbo-q5_0", "base"];
+    let intact: Vec<&Installed> = installed.iter().filter(|i| i.intact).collect();
+    PREFERENCE
+        .iter()
+        .find_map(|id| intact.iter().find(|i| i.catalogue_id.as_deref() == Some(*id)))
+        .or_else(|| intact.first())
+        .map(|i| i.file.clone())
+}
+
 #[derive(Debug, thiserror::Error)]
 pub enum ModelError {
     #[error("network: {0}")]
@@ -275,6 +287,21 @@ mod tests {
             assert!(url(m).contains(REVISION));
         }
         assert_eq!(MANIFEST.iter().filter(|m| m.recommended).count(), 1);
+    }
+
+    #[test]
+    fn default_prefers_small_and_skips_broken_files() {
+        let mk = |file: &str, id: Option<&str>, intact: bool| Installed {
+            file: file.into(),
+            size: 1,
+            catalogue_id: id.map(str::to_string),
+            intact,
+        };
+        let list = vec![mk("ggml-base.bin", Some("base"), true), mk("ggml-small.bin", Some("small"), true)];
+        assert_eq!(pick_default(&list).as_deref(), Some("ggml-small.bin"));
+        let list = vec![mk("ggml-base.bin", Some("base"), true), mk("ggml-small.bin", Some("small"), false)];
+        assert_eq!(pick_default(&list).as_deref(), Some("ggml-base.bin"));
+        assert_eq!(pick_default(&[]), None);
     }
 
     #[test]
