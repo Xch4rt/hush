@@ -16,6 +16,23 @@ This file is the hand-off log between sessions. Keep it short and factual.
 
 _(newest first)_
 
+### 2026-12-17 — session 1 (end)
+- Frontend (Svelte 5): widget, onboarding + preferences, dev gallery (dev-only). `pnpm check` 0/0, `pnpm lint` clean, `pnpm test` 28/28, `pnpm build` OK, Playwright WebKit 5/5 screenshots (docs/screenshots/).
+- Fixed: whisper-rs 0.16 `set_abort_callback_safe` reads its closure with the wrong type → every encode aborted (-6). Now raw callback + AtomicBool pointer.
+- Fixed: duplicated text in finals. The final pass is now authoritative over the window; only trimmed audio is frozen; decoder prompt uses frozen text only.
+- Bench (docs/benchmarks.md): small/Metal first partial p50 ≈270 ms, final ≈280–325 ms after stop; silence → "" always. Recommended default: small.
+- `cargo test --lib`: 76 passed. Packaged: `pnpm tauri build` (.app, ad-hoc signed) + `scripts/make-dmg.sh` (Tauri's DMG step needs Finder AppleScript, timed out headless).
+- Smoke: packaged app launches, idle RSS ≈106 MB without model, CPU 0.1%.
+
+**Blocked / pending (needs a human at the Mac):**
+- Grant Microphone + Accessibility to Hush.app, then run the manual matrix (spec §7): ⌥Space in Terminal/iTerm/Codex/Claude Code, TextEdit, browser; verify the panel does not steal focus, inserts once, clipboard is restored, Esc/Return are not leaked.
+- Verify transparent margins pass clicks through; native blur (NSVisualEffectView) not added yet (CSS .86 bg only).
+- Not measured: panel-visible latency, waveform reaction on a real mic, cold start, memory with model, 5-min dictation, two monitors, sleep/lock.
+- Docs still to write: README (EN), guía (ES), architecture, privacy, contributing, licences, changelog, release checklist, CI workflow.
+- Signing/notarization requires an Apple Developer ID (not available): builds are ad-hoc signed only.
+
+**Next action:** install Hush.app to /Applications, run onboarding, download "small", run the manual matrix and record results here; then docs + CI.
+
 ### 2026-12-17 — session 1
 - Toolchain: macOS 27.2.1, M4 Pro 24 GB, Rust 1.100.1, Node 24, pnpm 11, Xcode 27.2. Installed cmake 4.5.1 (Homebrew) for whisper.cpp.
 - Pinned: tauri 2.13.1, tauri-nspanel 2.1.1, global-shortcut 2.4.1, dialog 2.9, cpal 0.18.2, whisper-rs 0.16.0 (metal), rtrb 0.3. Frontend: Svelte 5.61, Vite 8.4, TS 6.0.3 (typescript-eslint caps <6.1).
