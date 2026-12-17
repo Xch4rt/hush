@@ -16,6 +16,12 @@ This file is the hand-off log between sessions. Keep it short and factual.
 
 _(newest first)_
 
+### 2026-12-17 — stable local signing
+- Added `scripts/build-local.sh`: signs with `$APPLE_SIGNING_IDENTITY`, else the first "Developer ID Application", else "Apple Development" identity in the keychain, else ad-hoc (warns). Identity is never written to the repo; `tauri.conf.json` keeps `"-"` as the fallback.
+- Verified: built with the user's Apple Development cert, `codesign --verify --deep --strict` OK, hardened runtime, `audio-input` entitlement present, DMG produced.
+- Effect: Accessibility/Microphone grants survive rebuilds (one last `tccutil reset` needed when switching from ad-hoc).
+- Distribution still blocked: needs paid Apple Developer Program → Developer ID Application cert + notarization (`APPLE_ID`/`APPLE_PASSWORD`/`APPLE_TEAM_ID` or API key). An Apple Development-signed app will be rejected by Gatekeeper on other Macs.
+
 ### 2026-12-17 — first real-hardware test (user)
 - PASS: end-to-end dictation on the user's Mac: model "small" auto-selected, Spanish recognised, text inserted directly into the focused field after Accessibility was re-granted.
 - Found & fixed: models copied into the folder (not downloaded by the app) were listed as installed but never activated → `Shared::model_path` now auto-selects the best intact installed model (`models::pick_default`, tested).
