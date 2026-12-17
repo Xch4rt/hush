@@ -214,14 +214,11 @@ impl Capture {
                         log::warn!("audio ring overflow ({overflow} samples dropped)");
                         sink.error(ErrorKind::Overflow);
                     }
-                    if !reported_error {
-                        if pump_shared.lost.load(Ordering::Acquire) {
-                            reported_error = true;
-                            sink.error(ErrorKind::MicLost);
-                        } else if pump_shared.failed.load(Ordering::Acquire) {
-                            reported_error = true;
-                            sink.error(ErrorKind::MicLost);
-                        }
+                    if !reported_error
+                        && (pump_shared.lost.load(Ordering::Acquire) || pump_shared.failed.load(Ordering::Acquire))
+                    {
+                        reported_error = true;
+                        sink.error(ErrorKind::MicLost);
                     }
                     if stopping {
                         break;

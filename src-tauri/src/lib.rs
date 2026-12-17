@@ -32,7 +32,19 @@ fn system_language() -> String {
         .unwrap_or_else(|| "en".into())
 }
 
-#[cfg(not(target_os = "macos"))]
+#[cfg(target_os = "windows")]
+fn system_language() -> String {
+    use windows::Win32::Globalization::GetUserDefaultLocaleName;
+    let mut buf = [0u16; 85];
+    let n = unsafe { GetUserDefaultLocaleName(&mut buf) };
+    if n > 1 {
+        String::from_utf16_lossy(&buf[..n as usize - 1])
+    } else {
+        "en".into()
+    }
+}
+
+#[cfg(not(any(target_os = "macos", target_os = "windows")))]
 fn system_language() -> String {
     std::env::var("LANG").unwrap_or_default()
 }

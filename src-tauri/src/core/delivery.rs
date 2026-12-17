@@ -4,8 +4,9 @@
 
 use super::session::ErrorKind;
 
-/// Bundle identifiers of terminal emulators. In a terminal Hush cannot tell
-/// an agent prompt from a shell, so it never sends Return there.
+/// Bundle identifiers (macOS) and lowercased process image names (Windows)
+/// of terminal emulators. In a terminal Hush cannot tell an agent prompt
+/// from a shell, so it never sends Return there.
 pub const TERMINAL_BUNDLES: &[&str] = &[
     "com.apple.Terminal",
     "com.googlecode.iterm2",
@@ -19,6 +20,20 @@ pub const TERMINAL_BUNDLES: &[&str] = &[
     "co.zeit.hyper",
     "com.raphaelamorim.rio",
     "org.tabby",
+    // Windows
+    "windowsterminal.exe",
+    "openconsole.exe",
+    "conhost.exe",
+    "cmd.exe",
+    "powershell.exe",
+    "pwsh.exe",
+    "wezterm-gui.exe",
+    "alacritty.exe",
+    "warp.exe",
+    "tabby.exe",
+    "hyper.exe",
+    "mintty.exe",
+    "rio.exe",
 ];
 
 pub fn is_terminal_bundle(bundle: &str) -> bool {

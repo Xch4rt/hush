@@ -16,6 +16,12 @@ This file is the hand-off log between sessions. Keep it short and factual.
 
 _(newest first)_
 
+### 2026-12-17 — Windows adapter (first pass, untested on hardware)
+- `src/platform/windows/`: foreground window/pid/exe (exe name lowercased = "bundle id"), focused HWND + caret via `GetGUIThreadInfo`, password detection (Edit `ES_PASSWORD` + UIA `IsPassword`, 300 ms timeouts), clipboard snapshot/transient write/restore by sequence number (excluded from clipboard history/cloud), Ctrl+V/Return via `SendInput` (layout-aware), elevated-target refusal (UIPI), non-activating topmost tool window shown with `SWP_NOACTIVATE`, per-monitor DPI placement, mic privacy registry check, sleep/lock watcher window, launch at login (HKCU Run), transparency setting, locale.
+- Windows terminals added to `TERMINAL_BUNDLES` (never auto-Return there).
+- CI (`.github/workflows/ci.yml`): frontend checks, macOS tests, Windows clippy + tests + unsigned NSIS installer as artifact.
+- Not done yet: direct UIA insertion (always paste), reading text before caret, frontend copy/shortcut glyphs still Mac-specific (⌥, "Mac"), Vulkan/CUDA whisper (CPU only), WebView2 focus behaviour on click unverified, mixed-DPI move may resize twice.
+
 ### 2026-12-17 — stable local signing
 - Added `scripts/build-local.sh`: signs with `$APPLE_SIGNING_IDENTITY`, else the first "Developer ID Application", else "Apple Development" identity in the keychain, else ad-hoc (warns). Identity is never written to the repo; `tauri.conf.json` keeps `"-"` as the fallback.
 - Verified: built with the user's Apple Development cert, `codesign --verify --deep --strict` OK, hardened runtime, `audio-input` entitlement present, DMG produced.

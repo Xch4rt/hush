@@ -189,10 +189,7 @@ impl Worker {
     fn run(mut self) {
         loop {
             let msg = if self.live.as_ref().is_some_and(|l| l.finalize || self.due(l)) {
-                match self.rx.try_recv() {
-                    Ok(m) => Some(m),
-                    Err(_) => None,
-                }
+                self.rx.try_recv().ok()
             } else if self.live.is_some() {
                 match self.rx.recv_timeout(Duration::from_millis(30)) {
                     Ok(m) => Some(m),
