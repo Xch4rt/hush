@@ -16,6 +16,12 @@ This file is the hand-off log between sessions. Keep it short and factual.
 
 _(newest first)_
 
+### 2026-12-17 — first real-hardware test (user)
+- PASS: end-to-end dictation on the user's Mac: model "small" auto-selected, Spanish recognised, text inserted directly into the focused field after Accessibility was re-granted.
+- Found & fixed: models copied into the folder (not downloaded by the app) were listed as installed but never activated → `Shared::model_path` now auto-selects the best intact installed model (`models::pick_default`, tested).
+- Known issue: ad-hoc signing changes the code identity on every build, so macOS TCC keeps a stale Accessibility grant after updating (toggle shows ON, `AXIsProcessTrusted` false). Workaround: `tccutil reset Accessibility dev.hush.dictation.dev`, re-grant, relaunch. Fix proposed: stable local signing identity (awaiting user OK).
+- Still pending: full manual matrix (Terminal/iTerm/Codex/Claude Code/browser/editor, clipboard restore, Esc/Return leakage, monitors, sleep), docs, CI, native blur.
+
 ### 2026-12-17 — session 1 (end)
 - Frontend (Svelte 5): widget, onboarding + preferences, dev gallery (dev-only). `pnpm check` 0/0, `pnpm lint` clean, `pnpm test` 28/28, `pnpm build` OK, Playwright WebKit 5/5 screenshots (docs/screenshots/).
 - Fixed: whisper-rs 0.16 `set_abort_callback_safe` reads its closure with the wrong type → every encode aborted (-6). Now raw callback + AtomicBool pointer.
