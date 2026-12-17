@@ -67,7 +67,7 @@ pub struct WidgetState {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
-#[serde(rename_all = "camelCase", tag = "type")]
+#[serde(rename_all = "camelCase", rename_all_fields = "camelCase", tag = "type")]
 pub enum WidgetEvent {
     State(WidgetState),
     Level { session_id: SessionId, level: f32 },
@@ -90,7 +90,7 @@ pub enum WidgetAction {
 }
 
 #[derive(Debug, Clone, Serialize)]
-#[serde(rename_all = "camelCase", tag = "type")]
+#[serde(rename_all = "camelCase", rename_all_fields = "camelCase", tag = "type")]
 pub enum SettingsEvent {
     ModelState { state: ModelState, backend: Option<String> },
     DownloadProgress { id: String, received: u64, total: u64 },

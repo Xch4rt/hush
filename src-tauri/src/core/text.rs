@@ -29,6 +29,7 @@ pub fn default_glossary() -> Vec<GlossaryEntry> {
         e("GitHub", &["git hub"]),
         e("Claude Code", &["cloud code", "claude cod"]),
         e("Codex", &[]),
+        e("middleware", &["midleguare", "mid-leguare", "midleware", "midleguares", "mid-leguares"]),
     ]
 }
 

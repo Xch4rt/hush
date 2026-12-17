@@ -22,7 +22,7 @@ pub const RATE: usize = 16_000;
 const MIN_STEP: Duration = Duration::from_millis(700);
 const MAX_STEP: Duration = Duration::from_millis(3000);
 /// Start trimming once the window is longer than this.
-const TRIM_AFTER_S: usize = 12;
+const TRIM_AFTER_S: usize = 20;
 /// Never let the window grow past this (whisper's context is 30 s).
 const HARD_LIMIT_S: usize = 27;
 
@@ -289,7 +289,7 @@ impl Worker {
     }
 
     fn prompt(l: &Live) -> String {
-        let committed = l.stab.committed_text();
+        let committed = l.stab.fixed_text();
         let tail: Vec<&str> = committed.split_whitespace().rev().take(32).collect();
         let tail: Vec<&str> = tail.into_iter().rev().collect();
         let mut p = l.opts.glossary_prompt.clone();
@@ -417,7 +417,7 @@ impl Worker {
         } else if l.window.len() > RATE * HARD_LIMIT_S {
             // No usable boundary: keep the text, restart the window.
             log::warn!("window hard limit reached; committing tentative text");
-            l.stab.finish_with_tentative();
+            l.stab.freeze();
             let n = l.window.len();
             l.window.clear();
             l.decoded_len = l.decoded_len.saturating_sub(n);

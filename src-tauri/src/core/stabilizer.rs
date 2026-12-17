@@ -16,10 +16,11 @@ pub fn norm(word: &str) -> String {
 
 #[derive(Debug, Default, Clone)]
 pub struct Stabilizer {
-    /// Every committed word of the session, in order.
-    committed: Vec<String>,
-    /// How many words at the start of the current window are committed.
-    window_committed: usize,
+    /// Words whose audio has left the window: final, never re-decoded.
+    fixed: Vec<String>,
+    /// Committed words at the start of the current window (preview only:
+    /// the final pass over the window is authoritative).
+    window: Vec<String>,
     /// Uncommitted words of the previous pass.
     previous: Vec<String>,
     tentative: Vec<String>,
@@ -30,38 +31,38 @@ impl Stabilizer {
         Self::default()
     }
 
+    fn committed(&self) -> impl Iterator<Item = &String> {
+        self.fixed.iter().chain(self.window.iter())
+    }
     pub fn committed_text(&self) -> String {
-        self.committed.join(" ")
+        self.committed().map(String::as_str).collect::<Vec<_>>().join(" ")
+    }
+    /// Text whose audio is no longer in the window (safe decoder context).
+    pub fn fixed_text(&self) -> String {
+        self.fixed.join(" ")
     }
     pub fn tentative_text(&self) -> String {
         self.tentative.join(" ")
     }
     pub fn committed_words(&self) -> usize {
-        self.committed.len()
+        self.fixed.len() + self.window.len()
     }
     pub fn window_committed(&self) -> usize {
-        self.window_committed
+        self.window.len()
     }
 
-    /// Committed words of the current window (the tail of `committed`).
-    fn window_words(&self) -> &[String] {
-        &self.committed[self.committed.len() - self.window_committed..]
-    }
-
-    /// Index in `hyp` where the uncommitted part starts. Normally it is
-    /// `window_committed`, but the recogniser may merge or split an earlier
-    /// word ("Nest JS" → "NestJS"), so we re-align on the last committed
-    /// words before falling back to the count.
+    /// Index in `hyp` where the uncommitted part starts. Normally it is the
+    /// number of committed window words, but the recogniser may merge or
+    /// split an earlier word ("Nest JS" → "NestJS"), so we re-align on the
+    /// last committed words before falling back to the count.
     fn align(&self, hyp: &[String]) -> usize {
-        let n = self.window_committed;
+        let n = self.window.len();
         if n == 0 {
             return 0;
         }
-        let window = self.window_words();
+        let window = &self.window;
         let matches_at = |end: usize, k: usize| -> bool {
-            k <= end
-                && k <= window.len()
-                && (0..k).all(|i| norm(&hyp[end - 1 - i]) == norm(&window[window.len() - 1 - i]))
+            k <= end && (0..k).all(|i| norm(&hyp[end - 1 - i]) == norm(&window[window.len() - 1 - i]))
         };
         // Prefer the longest anchor, then the position closest to `n`.
         for k in (1..=n.min(3)).rev() {
@@ -88,28 +89,24 @@ impl Stabilizer {
             .zip(&current)
             .take_while(|(a, b)| norm(a) == norm(b) && !norm(a).is_empty())
             .count();
-        let before = (self.committed.len(), self.tentative.clone());
-        self.committed.extend(current[..agree].iter().cloned());
-        self.window_committed = start + agree;
-        // A shifted alignment changes how many window words are committed.
-        self.window_committed = self.window_committed.min(self.committed.len());
+        let before = (self.window.len(), self.tentative.clone());
+        self.window.extend(current[..agree].iter().cloned());
         self.tentative = current[agree..].to_vec();
         self.previous = self.tentative.clone();
-        before != (self.committed.len(), self.tentative.clone())
+        before != (self.window.len(), self.tentative.clone())
     }
 
-    /// The window lost its first `dropped` words (audio trimmed at a segment
-    /// boundary). They must all be committed already.
+    /// The window lost its first `dropped` committed words (audio trimmed at
+    /// a segment boundary); they become final.
     pub fn trim_window(&mut self, dropped: usize) {
-        self.window_committed = self.window_committed.saturating_sub(dropped);
+        let k = dropped.min(self.window.len());
+        self.fixed.extend(self.window.drain(..k));
     }
 
-    /// Commit the final pass over the remaining window and return the full
-    /// transcript.
+    /// Final pass over the remaining window: it replaces the window's preview
+    /// words. Returns the full transcript.
     pub fn finish(&mut self, hyp: &[String]) -> String {
-        let start = self.align(hyp);
-        self.committed.extend(hyp[start..].iter().cloned());
-        self.window_committed = 0;
+        self.window = hyp.to_vec();
         self.previous.clear();
         self.tentative.clear();
         self.committed_text()
@@ -119,8 +116,15 @@ impl Stabilizer {
     /// words are kept, since they are the best available hypothesis.
     pub fn finish_with_tentative(&mut self) -> String {
         let t = std::mem::take(&mut self.tentative);
-        self.committed.extend(t);
+        self.window.extend(t);
+        self.previous.clear();
         self.committed_text()
+    }
+
+    /// Freeze everything shown so far (window restart without a boundary).
+    pub fn freeze(&mut self) {
+        self.finish_with_tentative();
+        self.fixed.append(&mut self.window);
     }
 }
 
@@ -192,6 +196,17 @@ mod tests {
     }
 
     #[test]
+    fn final_pass_replaces_misaligned_preview_without_duplicates() {
+        let mut s = Stabilizer::new();
+        s.push(&w("Revisión. el"));
+        s.push(&w("Revisión. el midle"));
+        assert_eq!(s.committed_text(), "Revisión. el");
+        s.push(&w("Revisá el middleware de"));
+        let text = s.finish(&w("Revisá el middleware de autenticación"));
+        assert_eq!(text, "Revisá el middleware de autenticación");
+    }
+
+    #[test]
     fn realigns_when_earlier_words_merge() {
         let mut s = Stabilizer::new();
         s.push(&w("usamos Nest JS con"));
@@ -208,6 +223,7 @@ mod tests {
         let mut s = Stabilizer::new();
         s.push(&w("hola"));
         s.push(&w("hola mundo"));
+        // The final pass is authoritative for the window.
         assert_eq!(s.finish(&w("hola")), "hola");
         let mut s = Stabilizer::new();
         s.push(&w("hola mundo"));

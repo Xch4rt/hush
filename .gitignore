@@ -6,3 +6,4 @@ test-results/
 playwright-report/
 *.wav
 .DS_Store
+!src-tauri/tests/fixtures/*.wav

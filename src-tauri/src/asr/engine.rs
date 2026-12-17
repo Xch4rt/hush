@@ -100,7 +100,17 @@ impl Recognizer for Whisper {
         if !opts.prompt.is_empty() {
             p.set_initial_prompt(&opts.prompt);
         }
-        p.set_abort_callback_safe(move || abort.load(Ordering::Relaxed));
+        // whisper-rs 0.16's `set_abort_callback_safe` reads its boxed closure
+        // with the wrong type and aborts every encode; use the raw hook with
+        // a pointer to the flag, which outlives this call.
+        unsafe extern "C" fn should_abort(user_data: *mut std::ffi::c_void) -> bool {
+            // SAFETY: points to the AtomicBool kept alive by `abort` below.
+            unsafe { (*(user_data as *const AtomicBool)).load(Ordering::Relaxed) }
+        }
+        unsafe {
+            p.set_abort_callback(Some(should_abort));
+            p.set_abort_callback_user_data(Arc::as_ptr(&abort) as *mut std::ffi::c_void);
+        }
 
         // whisper.cpp needs at least one second of audio.
         let mut padded;
@@ -122,6 +132,7 @@ impl Recognizer for Whisper {
                 no_speech: seg.no_speech_probability(),
             });
         }
+        drop(abort);
         let language = whisper_rs::get_lang_str(self.state.full_lang_id_from_state()).map(str::to_string);
         Ok(Decoded { segments, language })
     }

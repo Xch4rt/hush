@@ -6,14 +6,14 @@
   ],
   "layout": {
     "grow": "up",
-    "reduce_transparency": false,
-    "show_preview": true,
+    "reduceTransparency": false,
+    "showPreview": true,
     "type": "layout",
     "width": 384.0
   },
   "level": {
     "level": 0.5,
-    "session_id": 3,
+    "sessionId": 3,
     "type": "level"
   },
   "settingsEvent": {
@@ -44,7 +44,7 @@
   },
   "transcript": {
     "committed": "a",
-    "session_id": 3,
+    "sessionId": 3,
     "tentative": "b",
     "type": "transcript"
   }
