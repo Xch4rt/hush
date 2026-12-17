@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-widget-settled"
+description = "Enables the widget_settled command without any pre-configured scope."
+commands.allow = ["widget_settled"]
+
+[[permission]]
+identifier = "deny-widget-settled"
+description = "Denies the widget_settled command without any pre-configured scope."
+commands.deny = ["widget_settled"]

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>Hush listens only while you dictate, after you press the shortcut. Audio is transcribed on this Mac and never saved or sent anywhere. / Hush escucha solo mientras dictás, después de presionar el atajo. El audio se transcribe en esta Mac y nunca se guarda ni se envía.</string>
+  <key>LSUIElement</key>
+  <false/>
+  <key>CFBundleDevelopmentRegion</key>
+  <string>es</string>
+  <key>CFBundleLocalizations</key>
+  <array>
+    <string>es</string>
+    <string>en</string>
+  </array>
+</dict>
+</plist>

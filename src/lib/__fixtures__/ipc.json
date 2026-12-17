@@ -1,0 +1,51 @@
+{
+  "actions": [
+    "togglePause",
+    "finish",
+    "openAccessibility"
+  ],
+  "layout": {
+    "grow": "up",
+    "reduce_transparency": false,
+    "show_preview": true,
+    "type": "layout",
+    "width": 384.0
+  },
+  "level": {
+    "level": 0.5,
+    "session_id": 3,
+    "type": "level"
+  },
+  "settingsEvent": {
+    "id": "small",
+    "received": 1,
+    "total": 2,
+    "type": "downloadProgress"
+  },
+  "state": {
+    "committed": "Revisá el middleware",
+    "elapsedMs": 12000,
+    "error": {
+      "actions": [
+        "copy",
+        "retry",
+        "dismiss"
+      ],
+      "kind": "targetChanged"
+    },
+    "outcome": null,
+    "phase": "error",
+    "retryTarget": "Terminal",
+    "running": false,
+    "sendRefused": false,
+    "sessionId": 3,
+    "tentative": "de auth",
+    "type": "state"
+  },
+  "transcript": {
+    "committed": "a",
+    "session_id": 3,
+    "tentative": "b",
+    "type": "transcript"
+  }
+}

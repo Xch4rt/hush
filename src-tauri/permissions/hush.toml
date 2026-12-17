@@ -1,0 +1,14 @@
+[[permission]]
+identifier = "allow-widget-actions"
+description = "Panel buttons and animation hand-off."
+commands.allow = ["widget_action", "widget_settled", "widget_drag_end"]
+
+[[permission]]
+identifier = "allow-settings-commands"
+description = "Preferences, onboarding, models and permission prompts."
+commands.allow = [
+  "get_settings", "update_settings", "reset_position", "finish_onboarding", "status",
+  "request_permission", "list_inputs", "mic_test_start", "mic_test_stop", "models",
+  "download_model", "cancel_download", "import_model", "delete_model", "open_privacy",
+  "start_dictation", "widget_action"
+]
