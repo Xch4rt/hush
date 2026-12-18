@@ -40,9 +40,8 @@ Then open Hush and grant the permission again.
 
 > The Windows version is new. It inserts text by pasting (clipboard + Ctrl+V) and has not been tested in every scenario yet. Please report what you find.
 
-1. Download the installer:
-   - On GitHub, open **Actions → CI**, pick the latest successful run on `main` and download the **hush-windows-x64-installer** artifact (a `.zip`).
-   - Unzip it to get `Hush_<version>_x64-setup.exe`.
+1. Download `Hush_<version>_x64-setup.exe` from the [latest release](https://github.com/Xch4rt/hush/releases).
+   - Development builds: every push to `main` also builds an installer. Open **Actions → CI**, pick the latest successful run and download the **hush-windows-x64-installer** artifact (a `.zip`, requires being signed in to GitHub; kept for 90 days).
 2. Run the installer. It is **not signed** yet, so Windows SmartScreen may show "Windows protected your PC": click **More info → Run anyway**.
 3. The installer is per user (no administrator rights needed). When it finishes, open **Hush** from the Start menu.
 4. Hush lives in the **notification area** next to the clock (it may be hidden behind the `^` arrow).

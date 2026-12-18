@@ -25,7 +25,7 @@ tccutil reset Accessibility dev.hush.dictation.dev
 
 ### Windows (preview)
 
-1. On GitHub open **Actions → CI**, pick the latest green run on `main`, and download the **hush-windows-x64-installer** artifact. Unzip it to get `Hush_<version>_x64-setup.exe`.
+1. Download `Hush_<version>_x64-setup.exe` from the [latest release](https://github.com/Xch4rt/hush/releases). (Every push to `main` also builds an installer, available as the **hush-windows-x64-installer** artifact of the CI run.)
 2. Run it. The installer is **not signed** yet, so SmartScreen may say "Windows protected your PC": choose **More info → Run anyway**. It installs per user; no admin rights needed.
 3. Open **Hush** from the Start menu. It lives in the notification area.
 
